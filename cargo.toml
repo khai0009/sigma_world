@@ -1,0 +1,116 @@
+[package]
+name = "sigma_world"
+version = "7.0.0"
+edition = "2021"
+authors = ["Trần Quang Khải", "Gemini AI Partner"]
+description = "Sigma Engine V7 - Unified Σ-Topo Physics Simulation"
+license = "MIT"
+repository = "https://github.com/your-username/sigma-world"
+keywords = ["physics", "simulation", "topology", "game-engine"]
+
+[dependencies]
+# ═══════════════════════════════════════════════════════════════════
+# CORE DEPENDENCIES (PHASE 1 - THE KERNEL)
+# ═══════════════════════════════════════════════════════════════════
+
+# Math & Physics
+nalgebra = "0.32"           # Linear algebra (backup for custom Vec2)
+rayon = "1.8"               # Parallel processing
+
+# Database
+rusqlite = { version = "0.30", features = ["bundled"] }
+
+# Utilities
+bitflags = "2.4"            # Activation flags
+rand = "0.8"                # Random number generation
+
+# ═══════════════════════════════════════════════════════════════════
+# RENDERING (PHASE 2 - THE RENDERER)
+# ═══════════════════════════════════════════════════════════════════
+
+# WGPU (GPU rendering)
+wgpu = "0.18"
+winit = "0.29"              # Window creation
+bytemuck = { version = "1.14", features = ["derive"] }
+pollster = "0.3"            # Block on async
+
+# ═══════════════════════════════════════════════════════════════════
+# AUDIO (PHASE 4 - THE MIND)
+# ═══════════════════════════════════════════════════════════════════
+
+# Audio output
+cpal = "0.15"               # Cross-platform audio
+
+# ═══════════════════════════════════════════════════════════════════
+# DEVELOPMENT DEPENDENCIES
+# ═══════════════════════════════════════════════════════════════════
+
+[dev-dependencies]
+criterion = "0.5"           # Benchmarking
+
+# ═══════════════════════════════════════════════════════════════════
+# PROFILES
+# ═══════════════════════════════════════════════════════════════════
+
+[profile.dev]
+opt-level = 1               # Slight optimization for dev builds
+
+[profile.release]
+opt-level = 3               # Maximum optimization
+lto = true                  # Link-time optimization
+codegen-units = 1           # Better optimization
+strip = true                # Strip symbols
+
+[profile.bench]
+inherits = "release"
+
+# ═══════════════════════════════════════════════════════════════════
+# FEATURES
+# ═══════════════════════════════════════════════════════════════════
+
+[features]
+default = ["render", "audio"]
+
+# Core features
+render = ["wgpu", "winit", "bytemuck"]
+audio = ["cpal"]
+debug-ui = []               # Debug overlay
+profiling = []              # Performance profiling
+
+# Optimization features
+simd = []                   # SIMD optimizations
+parallel = ["rayon"]        # Parallel physics
+
+# Platform-specific
+wasm = []                   # WebAssembly support
+
+# ═══════════════════════════════════════════════════════════════════
+# EXAMPLES
+# ═══════════════════════════════════════════════════════════════════
+
+[[example]]
+name = "basic_physics"
+path = "examples/basic_physics.rs"
+required-features = ["render"]
+
+[[example]]
+name = "stress_test"
+path = "examples/stress_test.rs"
+required-features = ["render"]
+
+[[example]]
+name = "car_crash"
+path = "examples/car_crash.rs"
+required-features = ["render", "audio"]
+
+# ═══════════════════════════════════════════════════════════════════
+# BENCHMARKS
+# ═══════════════════════════════════════════════════════════════════
+
+[[bench]]
+name = "physics_bench"
+harness = false
+
+[[bench]]
+name = "collision_bench"
+harness = false
